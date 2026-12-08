@@ -90,7 +90,7 @@ html:not(.js) .js-only { display: none; }
 /* ---------- 4. Hero ---------- */
 .hero {
   display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
-  gap: clamp(32px, 6vw, 80px); align-items: start;
+  gap: clamp(32px, 6vw, 80px); align-items: center;
   padding-block: clamp(36px, 7vh, 84px) clamp(48px, 8vh, 96px);
 }
 .eyebrow, .index, .pub__venue, .role__when, .rows__when, .card__kicker, .chip, .panel__caption, .loop__n, .rail-note, .footer {
@@ -153,9 +153,24 @@ h1 {
   position: relative; aspect-ratio: 4 / 5; overflow: hidden;
   border: 1px solid var(--line); border-radius: 22px; background: var(--panel);
 }
+/* Hero layout: text | photo on medium screens (News below, full width);
+   text | photo | News on wide screens, with News as tall as the row. */
 @media (min-width: 981px) {
   .panel { aspect-ratio: 10 / 11; }
-  .hero__text { padding-top: clamp(24px, 6vh, 72px); }   /* sit a little lower than the photo, not centred on the taller column */
+  .news { grid-column: 1 / -1; margin-top: 0; }
+}
+@media (min-width: 1280px) {
+  :root { --wrap: 1300px; }   /* wider page so the three hero columns breathe; every section shares it */
+  .hero {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.85fr) minmax(0, 0.85fr);
+    gap: 44px; align-items: stretch;
+  }
+  .hero__text, .hero__figure { align-self: center; }
+  .hero h1 { font-size: clamp(3.6rem, 5vw, 5rem); }
+  .hero .links { gap: 8px; }
+  .hero .btn { padding: 0 13px; font-size: 0.875rem; }
+  .news { grid-column: auto; display: flex; flex-direction: column; }
+  .news__scroll { flex: 1 1 auto; contain: size; min-height: 240px; max-height: none; }
 }
 .panel__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .panel__portrait { position: absolute; left: 0; bottom: 0; width: 100%; }
@@ -300,8 +315,48 @@ a.pub__fig, .pub__fig a { cursor: zoom-in; }
 .contact h2 { font-size: clamp(2.6rem, 7vw, 4.6rem); line-height: 1; letter-spacing: -0.025em; }
 .contact > p { margin-top: 18px; }
 .contact > p:first-of-type { font: 400 1.25rem/1.5 var(--serif); color: var(--ink); }
-.contact__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 30px !important; }
-.contact__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; margin-top: 26px !important; font-size: 0.9rem; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Chat-style contact form: builds a pre-filled email */
+.chat {
+  max-width: 600px; margin: 34px auto 0; padding: 22px; text-align: left;
+  border: 1px solid var(--line); border-radius: 22px; background: var(--surface);
+}
+.chat__log { display: grid; gap: 12px; }
+.chat__log:not(:empty) { margin-top: 16px; }
+.chat__msg { display: flex; align-items: flex-end; gap: 10px; }
+.chat__msg--me { justify-content: flex-end; }
+.chat__avatar { width: 36px; height: 36px; flex: none; border-radius: 50%; object-fit: cover; object-position: 50% 12%; background: var(--panel); border: 1px solid var(--line); }
+.bubble {
+  max-width: 82%; padding: 10px 14px; border: 1px solid var(--line); border-radius: 18px 18px 18px 6px;
+  background: var(--paper); color: var(--ink); font-size: 0.95rem; line-height: 1.5;
+  animation: bubble-in 0.25s ease both;
+}
+.chat__msg--me .bubble { border-color: var(--accent); border-radius: 18px 18px 6px 18px; background: var(--accent); color: var(--paper); }
+@keyframes bubble-in { from { opacity: 0; transform: translateY(6px); } }
+.topics { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0 46px; padding: 0; border: 0; min-width: 0; }
+.topics label { position: relative; cursor: pointer; }
+.topics input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.topics span {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--paper);
+  font-size: 0.88rem; color: var(--ink); transition: border-color 0.15s, background-color 0.15s;
+}
+.topics label:hover span { border-color: var(--accent); }
+.topics input:checked + span { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.topics input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.composer { display: grid; gap: 10px; margin-top: 16px; animation: bubble-in 0.25s ease both; }
+.composer input, .composer textarea {
+  width: 100%; padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--paper); color: var(--ink); font: inherit; font-size: 0.95rem; resize: vertical;
+}
+.composer input:focus, .composer textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.composer__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.composer__note { font-size: 0.78rem; color: var(--ink-3); }
+.composer .btn svg { margin-left: 6px; }
+.contact__direct { margin-top: 22px !important; font-size: 0.9rem; color: var(--ink-2); }
+.link-button { margin-left: 8px; padding: 0; border: 0; background: none; color: var(--ink-3); font: inherit; text-decoration: underline; cursor: pointer; }
+.link-button:hover { color: var(--accent); }
 .footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding-block: 24px 40px; border-top: 1px solid var(--line); font-size: 0.6875rem; color: var(--ink-3); }
 
 /* ---------- 10. Lightbox ---------- */
@@ -334,6 +389,8 @@ a.pub__fig, .pub__fig a { cursor: zoom-in; }
   .topbar__inner { gap: 10px; }
 }
 @media (max-width: 640px) {
+  .chat { padding: 16px; }
+  .topics { margin-left: 0; }
   h1 { margin-top: 12px; }
   .hero__lead, .links { margin-top: 18px; }
   .news { margin-top: 24px; }
@@ -355,13 +412,13 @@ a.pub__fig, .pub__fig a { cursor: zoom-in; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  * { transition: none !important; }
+  * { transition: none !important; animation: none !important; }
 }
 
 /* ---------- 12. Print ---------- */
 @media print {
   :root { --paper: #fff; --surface: #fff; --ink: #000; --ink-2: #111; --ink-3: #444; --line: #bbb; --accent: #000; --panel: #fff; }
-  .topbar, .filters, .theme-toggle, .panel__canvas, .chip, .panel__caption, video, .pub__video, #copy-email { display: none !important; }
+  .topbar, .filters, .theme-toggle, .panel__canvas, .chip, .panel__caption, video, .pub__video, #copy-email, .chat { display: none !important; }
   .hero, .section { display: block; padding-block: 16px; }
   .hero__figure { max-width: 160px; margin-top: 12px; }
   .section__rail { position: static; }
