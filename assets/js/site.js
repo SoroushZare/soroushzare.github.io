@@ -86,66 +86,39 @@
     copy.hidden = true;
   }
 
-  /* ---------- Chat-style contact ----------
-     Choosing a topic echoes it as a reply and reveals the composer; sending
-     opens the visitor's email app with subject and body filled in. Nothing is
-     sent anywhere else. */
+  /* ---------- Contact message box ----------
+     Send opens the visitor's email app with the message, their name and their
+     email filled in. Nothing is sent anywhere else. */
   var chat = document.getElementById('chat');
   if (chat) initChat(chat);
 
   function initChat(form) {
-    var log = form.querySelector('.chat__log');
-    var composer = form.querySelector('.composer');
-    var message = form.querySelector('#chat-message');
-    var name = form.querySelector('#chat-name');
-    var avatar = form.querySelector('.chat__avatar');   // reused for replies
-    var topic = '';
     var EMAIL = 'cyj7tf@virginia.edu';
-    var prompts = {
-      'Research collaboration': 'Great. What problem are you working on, and where might EEG or wearable robotics fit?',
-      'Industry research role': 'Thanks. Tell me about the team and the role.',
-      'Faculty or postdoc position': 'Thank you. Tell me about the position and the group.',
-      'Invited talk': 'I would be glad to. What is the event, and roughly when?',
-      'Something else': 'Sure. What is on your mind?'
-    };
-
-    function say(text, mine) {
-      var row = document.createElement('div');
-      row.className = 'chat__msg' + (mine ? ' chat__msg--me' : '');
-      if (!mine && avatar) row.appendChild(avatar.cloneNode());
-      var bubble = document.createElement('p');
-      bubble.className = 'bubble';
-      bubble.textContent = text;
-      row.appendChild(bubble);
-      log.appendChild(row);
-    }
-
-    form.querySelectorAll('input[name="topic"]').forEach(function (radio) {
-      radio.addEventListener('change', function () {
-        var first = !topic;
-        topic = radio.value;
-        // Keep one reply/prompt pair: replace it when the topic changes.
-        log.textContent = '';
-        say(topic, true);
-        say(prompts[topic] || prompts['Something else'], false);
-        composer.hidden = false;
-        if (first) message.focus({ preventScroll: true });
-      });
-    });
+    var name = form.querySelector('#chat-name');
+    var from = form.querySelector('#chat-email');
+    var message = form.querySelector('#chat-message');
+    var note = form.querySelector('.composer__note');
 
     form.addEventListener('submit', function (event) {
       event.preventDefault();
       var text = message.value.trim();
-      if (!text) { message.focus(); message.setAttribute('aria-invalid', 'true'); return; }
-      message.removeAttribute('aria-invalid');
       var who = name.value.trim();
-      var subject = topic + (who ? ' (from ' + who + ')' : '');
-      var body = text + (who ? '\n\n' + who : '');
+      var reply = from.value.trim();
+      if (!text) { invalid(message, 'Please write a message.'); return; }
+      if (reply && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reply)) { invalid(from, 'That email address looks incomplete.'); return; }
+      [message, from].forEach(function (el) { el.removeAttribute('aria-invalid'); });
+      var subject = 'Message from ' + (who || 'your website');
+      var sign = [who, reply].filter(Boolean).join('\n');
+      var body = text + (sign ? '\n\n' + sign : '');
       window.location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-      say(text, true);
-      say('Thanks! Your email app should open with this message ready to send. If it does not, write to ' + EMAIL + '.', false);
-      message.value = '';
+      note.textContent = 'Your email app should open with the message ready to send.';
     });
+
+    function invalid(el, text) {
+      el.setAttribute('aria-invalid', 'true');
+      el.focus();
+      note.textContent = text;
+    }
   }
 
   /* ---------- Synthetic EEG panel ----------

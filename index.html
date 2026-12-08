@@ -564,32 +564,25 @@
     <!-- ============================== CONTACT ============================== -->
     <section class="contact wrap" id="contact" aria-labelledby="contact-h">
       <h2 id="contact-h">Let's talk.</h2>
-      <p>Pick a topic and write a note; it opens in your email app, ready to send.</p>
+      <p>Send me a note; it opens in your email app, ready to send.</p>
 
       <form class="chat js-only" id="chat" novalidate>
         <div class="chat__msg">
           <img class="chat__avatar" src="assets/img/portrait-640.webp" width="36" height="36" alt="" loading="lazy" decoding="async">
-          <p class="bubble">Hi, thanks for stopping by. What would you like to talk about?</p>
+          <p class="bubble">Hi, thanks for stopping by. How can I help?</p>
         </div>
 
-        <fieldset class="topics">
-          <legend class="visually-hidden">Topic</legend>
-          <label><input type="radio" name="topic" value="Research collaboration"><span>Research collaboration</span></label>
-          <label><input type="radio" name="topic" value="Industry research role"><span>Industry research role</span></label>
-          <label><input type="radio" name="topic" value="Faculty or postdoc position"><span>Faculty or postdoc position</span></label>
-          <label><input type="radio" name="topic" value="Invited talk"><span>Invited talk</span></label>
-          <label><input type="radio" name="topic" value="Something else"><span>Something else</span></label>
-        </fieldset>
-
-        <div class="chat__log" aria-live="polite"></div>
-
-        <div class="composer" hidden>
-          <label class="visually-hidden" for="chat-name">Your name</label>
-          <input id="chat-name" name="name" type="text" autocomplete="name" placeholder="Your name">
+        <div class="composer">
+          <div class="composer__pair">
+            <label class="visually-hidden" for="chat-name">Your name</label>
+            <input id="chat-name" name="name" type="text" autocomplete="name" placeholder="Your name">
+            <label class="visually-hidden" for="chat-email">Your email</label>
+            <input id="chat-email" name="email" type="email" autocomplete="email" placeholder="Your email">
+          </div>
           <label class="visually-hidden" for="chat-message">Message</label>
-          <textarea id="chat-message" name="message" rows="4" placeholder="Write your message"></textarea>
+          <textarea id="chat-message" name="message" rows="5" placeholder="Write your message"></textarea>
           <div class="composer__row">
-            <p class="composer__note">Opens your email app with the message filled in.</p>
+            <p class="composer__note" aria-live="polite"></p>
             <button class="btn btn--primary" type="submit">Send
               <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
