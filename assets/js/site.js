@@ -4,13 +4,12 @@
   'use strict';
 
   var root = document.documentElement;
-  var darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
   var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   var themeListeners = [];
 
   /* ---------- Theme toggle ---------- */
   function currentTheme() {
-    return root.getAttribute('data-theme') || (darkQuery.matches ? 'dark' : 'light');
+    return root.getAttribute('data-theme') || 'light';   // light unless the visitor chose dark
   }
   function notifyTheme() { themeListeners.forEach(function (fn) { fn(); }); }
 
@@ -24,7 +23,6 @@
       notifyTheme();
     });
   }
-  if (darkQuery.addEventListener) darkQuery.addEventListener('change', notifyTheme);
 
   /* ---------- Mobile menu closes after a choice ---------- */
   var navCheck = document.getElementById('nav-check');
