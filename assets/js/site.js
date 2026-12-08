@@ -86,6 +86,68 @@
     copy.hidden = true;
   }
 
+  /* ---------- Chat-style contact ----------
+     Choosing a topic echoes it as a reply and reveals the composer; sending
+     opens the visitor's email app with subject and body filled in. Nothing is
+     sent anywhere else. */
+  var chat = document.getElementById('chat');
+  if (chat) initChat(chat);
+
+  function initChat(form) {
+    var log = form.querySelector('.chat__log');
+    var composer = form.querySelector('.composer');
+    var message = form.querySelector('#chat-message');
+    var name = form.querySelector('#chat-name');
+    var avatar = form.querySelector('.chat__avatar');   // reused for replies
+    var topic = '';
+    var EMAIL = 'cyj7tf@virginia.edu';
+    var prompts = {
+      'Research collaboration': 'Great. What problem are you working on, and where might EEG or wearable robotics fit?',
+      'Industry research role': 'Thanks. Tell me about the team and the role.',
+      'Faculty or postdoc position': 'Thank you. Tell me about the position and the group.',
+      'Invited talk': 'I would be glad to. What is the event, and roughly when?',
+      'Something else': 'Sure. What is on your mind?'
+    };
+
+    function say(text, mine) {
+      var row = document.createElement('div');
+      row.className = 'chat__msg' + (mine ? ' chat__msg--me' : '');
+      if (!mine && avatar) row.appendChild(avatar.cloneNode());
+      var bubble = document.createElement('p');
+      bubble.className = 'bubble';
+      bubble.textContent = text;
+      row.appendChild(bubble);
+      log.appendChild(row);
+    }
+
+    form.querySelectorAll('input[name="topic"]').forEach(function (radio) {
+      radio.addEventListener('change', function () {
+        var first = !topic;
+        topic = radio.value;
+        // Keep one reply/prompt pair: replace it when the topic changes.
+        log.textContent = '';
+        say(topic, true);
+        say(prompts[topic] || prompts['Something else'], false);
+        composer.hidden = false;
+        if (first) message.focus({ preventScroll: true });
+      });
+    });
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var text = message.value.trim();
+      if (!text) { message.focus(); message.setAttribute('aria-invalid', 'true'); return; }
+      message.removeAttribute('aria-invalid');
+      var who = name.value.trim();
+      var subject = topic + (who ? ' (from ' + who + ')' : '');
+      var body = text + (who ? '\n\n' + who : '');
+      window.location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+      say(text, true);
+      say('Thanks! Your email app should open with this message ready to send. If it does not, write to ' + EMAIL + '.', false);
+      message.value = '';
+    });
+  }
+
   /* ---------- Synthetic EEG panel ----------
      Six channels over the motor cortex. Each is a slow background plus a 10 Hz
      mu rhythm and a little 20 Hz beta. "Imagining" a hand movement lowers
