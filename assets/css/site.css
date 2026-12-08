@@ -156,13 +156,15 @@ h1 {
 /* Hero layout: text | photo on medium screens (News below, full width);
    text | photo | News on wide screens, with News as tall as the row. */
 @media (min-width: 981px) {
+  .hero { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.25fr); }
+  .hero__figure { order: -1; }   /* photo on the left, text beside it */
   .panel { aspect-ratio: 10 / 11; }
   .news { grid-column: 1 / -1; margin-top: 0; }
 }
 @media (min-width: 1280px) {
   :root { --wrap: 1300px; }   /* wider page so the three hero columns breathe; every section shares it */
   .hero {
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.85fr) minmax(0, 0.85fr);
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.3fr) minmax(0, 0.85fr);
     gap: 44px; align-items: stretch;
   }
   .hero__text, .hero__figure { align-self: center; }
