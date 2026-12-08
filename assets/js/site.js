@@ -72,55 +72,6 @@
     });
   }
 
-  /* ---------- Copy email ---------- */
-  var copy = document.getElementById('copy-email');
-  if (copy && navigator.clipboard) {
-    copy.addEventListener('click', function () {
-      navigator.clipboard.writeText(copy.getAttribute('data-email')).then(function () {
-        var label = copy.textContent;
-        copy.textContent = 'Copied';
-        setTimeout(function () { copy.textContent = label; }, 1600);
-      }).catch(function () {});
-    });
-  } else if (copy) {
-    copy.hidden = true;
-  }
-
-  /* ---------- Contact message box ----------
-     Send opens the visitor's email app with the message, their name and their
-     email filled in. Nothing is sent anywhere else. */
-  var chat = document.getElementById('chat');
-  if (chat) initChat(chat);
-
-  function initChat(form) {
-    var EMAIL = 'cyj7tf@virginia.edu';
-    var name = form.querySelector('#chat-name');
-    var from = form.querySelector('#chat-email');
-    var message = form.querySelector('#chat-message');
-    var note = form.querySelector('.composer__note');
-
-    form.addEventListener('submit', function (event) {
-      event.preventDefault();
-      var text = message.value.trim();
-      var who = name.value.trim();
-      var reply = from.value.trim();
-      if (!text) { invalid(message, 'Please write a message.'); return; }
-      if (reply && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reply)) { invalid(from, 'That email address looks incomplete.'); return; }
-      [message, from].forEach(function (el) { el.removeAttribute('aria-invalid'); });
-      var subject = 'Message from ' + (who || 'your website');
-      var sign = [who, reply].filter(Boolean).join('\n');
-      var body = text + (sign ? '\n\n' + sign : '');
-      window.location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-      note.textContent = 'Your email app should open with the message ready to send.';
-    });
-
-    function invalid(el, text) {
-      el.setAttribute('aria-invalid', 'true');
-      el.focus();
-      note.textContent = text;
-    }
-  }
-
   /* ---------- Synthetic EEG panel ----------
      Six channels over the motor cortex. Each is a slow background plus a 10 Hz
      mu rhythm and a little 20 Hz beta. "Imagining" a hand movement lowers
