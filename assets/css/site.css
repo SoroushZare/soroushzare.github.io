@@ -17,6 +17,7 @@
   --accent-soft: rgba(31, 79, 224, 0.08);
   --panel: #F1EFE9;
   --plate: #FFFFFF;
+  --plot: #FDFCFA;
 
   --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -39,6 +40,7 @@
   --accent-soft: rgba(122, 162, 255, 0.12);
   --panel: #121722;
   --plate: #F4F3EF;
+  --plot: #0F131C;
   color-scheme: dark;
 }
 
@@ -150,27 +152,24 @@ h1 {
 .btn--lg { min-height: 52px; padding: 0 22px; font-size: 1rem; }
 
 .panel {
-  position: relative; aspect-ratio: 4 / 5; overflow: hidden;
-  border-radius: 22px; background: transparent;   /* no box: the portrait and signals sit directly on the page */
+  position: relative; aspect-ratio: 1; width: 100%; max-width: 420px; margin-inline: auto; overflow: hidden;
+  border-radius: 50%; background: transparent;   /* no box: the portrait and signals sit directly on the page */
 }
 /* Hero layout: text | photo on medium screens (News below, full width);
    text | photo | News on wide screens, with News as tall as the row. */
 @media (min-width: 981px) {
   .hero { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.25fr); }
   .hero__figure { order: -1; }   /* photo on the left, text beside it */
-  .panel { aspect-ratio: 10 / 11; }
   .news { grid-column: 1 / -1; margin-top: 0; }
 }
 @media (min-width: 1280px) {
   :root { --wrap: 1300px; }   /* wider page so the three hero columns breathe; every section shares it */
   .hero {
-    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.3fr) minmax(0, 0.88fr);
-    gap: 48px; align-items: stretch;
+    grid-template-columns: minmax(0, 1.16fr) minmax(0, 1.3fr) minmax(0, 0.8fr);
+    gap: 32px; align-items: stretch;
   }
   /* Photo and News share the row's height, so their tops and bottoms line up. */
-  .hero__figure { display: flex; }
-  .panel { flex: 1 1 auto; aspect-ratio: auto; min-height: 500px; }
-  .panel__portrait { width: 132%; max-width: none; left: -16%; }   /* fill the taller frame */
+  .hero__figure { align-self: center; }
   .hero__text { align-self: center; padding-block: 8px; }
   .hero h1 { font-size: clamp(3.8rem, 5.2vw, 5.2rem); }
   .hero .links { gap: 6px; }
@@ -179,7 +178,7 @@ h1 {
   .news__scroll { flex: 1 1 auto; contain: size; min-height: 240px; max-height: none; }
 }
 .panel__canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.55; }
-.panel__portrait { position: absolute; left: 0; bottom: 0; width: 100%; }
+.panel__portrait { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .chip {
   position: absolute; left: 14px; bottom: 14px; display: grid; gap: 5px; min-width: 150px;
   padding: 8px 11px; border-radius: 10px;
@@ -222,7 +221,7 @@ h2 { margin-top: 6px; font: 500 clamp(1.7rem, 2.6vw, 2.1rem)/1.12 var(--serif); 
 .two-col .sub { margin-top: 44px !important; margin-bottom: 14px; }
 
 /* ---------- 6. Research ---------- */
-.loop { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.loop { display: grid; grid-template-columns: repeat(2, 1fr); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .loop li { position: relative; padding: 20px 18px 18px; }
 .loop li + li { border-left: 1px solid var(--line); }
 .loop li + li::before {
@@ -329,10 +328,6 @@ a.pub__fig, .pub__fig a { cursor: zoom-in; }
   .section { grid-template-columns: 1fr; gap: 24px; }
   .section__rail { position: static; }
   .rail-note { max-width: none; }
-  .loop { grid-template-columns: 1fr 1fr; }
-  .loop li:nth-child(3) { border-left: 0; }
-  .loop li:nth-child(n+3) { border-top: 1px solid var(--line); }
-  .loop li:nth-child(3)::before { display: none; }
 }
 @media (max-width: 860px) {
   .hero { grid-template-columns: 1fr; padding-top: 28px; }
@@ -384,26 +379,6 @@ a.pub__fig, .pub__fig a { cursor: zoom-in; }
   a { text-decoration: none; }
 }
 
-/* Featured research: three published pieces, figure first */
-.feat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
-.feat__fig { display: flex; align-items: center; aspect-ratio: 16 / 9; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--plate); }
-.feat__fig img { width: 100%; max-height: 100%; object-fit: contain; border-radius: 4px; }
-.feat__meta { margin-top: 14px; font: 400 0.75rem/1.5 var(--mono); color: var(--ink-3); }
-.feat h3 { margin-top: 4px; font: 500 1.4rem/1.2 var(--serif); color: var(--ink); }
-.feat h3 a { text-decoration: none; }
-.feat h3 a:hover { color: var(--accent); }
-.feat__q { margin-top: 8px; font: italic 400 1.02rem/1.45 var(--serif); color: var(--ink); }
-.feat li > p:not([class]) { margin-top: 8px; font-size: 0.9rem; line-height: 1.6; }
-@media (max-width: 980px) { .feat { grid-template-columns: 1fr; gap: 36px; } .feat li { max-width: 560px; } }
-
-/* Research directions */
-.dirs > li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 8px; padding: 18px 0; border-top: 1px solid var(--line); }
-.dirs > li:last-child { border-bottom: 1px solid var(--line); }
-.dirs__n { padding-top: 5px; font: 400 0.75rem/1.4 var(--mono); color: var(--accent); }
-.dirs h4 { font: 500 1.3rem/1.25 var(--serif); color: var(--ink); }
-.dirs p { margin-top: 6px; max-width: 66ch; font-size: 0.95rem; line-height: 1.6; }
-.dirs__refs { display: flex; flex-wrap: wrap; gap: 4px 12px; font: 400 0.75rem/1.5 var(--mono) !important; color: var(--ink-3); }
-
 /* Teaching table */
 .courses { width: 100%; border-collapse: collapse; font-size: 0.93rem; line-height: 1.5; }
 .courses th { padding: 0 12px 10px 0; text-align: left; font: 500 0.75rem/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
@@ -417,3 +392,42 @@ a.pub__fig, .pub__fig a { cursor: zoom-in; }
 
 .nav .nav__cv { margin-left: 6px; padding: 6px 12px; border: 1px solid var(--line); color: var(--ink); font-weight: 500; }
 .nav .nav__cv:hover { border-color: var(--ink-3); }
+
+@media (max-width: 980px) { .panel { max-width: 340px; margin-inline: auto; } }
+@media (min-width: 861px) and (max-width: 980px) {
+  .hero { grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; }
+  .hero h1 { font-size: 8vw; }
+}
+
+/* Research figure: one plot per stage of the loop */
+.loop { overflow: hidden; }
+.loop li { padding: 0 0 18px; }
+.loop li > :not(.loop__plot) { margin-left: 18px; margin-right: 18px; }
+.loop__plot { padding: 14px 12px 10px; margin-bottom: 14px; border-bottom: 1px solid var(--line); background: var(--plot); }
+.loop li:nth-child(3) { border-left: 0; }
+.loop li:nth-child(n+3) { border-top: 1px solid var(--line); }
+.loop li + li::before { display: none; }
+.loop__plot { position: relative; }
+.loop li:nth-child(even) .loop__plot::before {   /* arrow between the two plots of a row */
+  content: ""; position: absolute; left: -6px; top: 50%; margin-top: -5px; width: 10px; height: 10px;
+  border-top: 1px solid var(--ink-3); border-right: 1px solid var(--ink-3);
+  transform: rotate(45deg); background: var(--plot);
+}
+@media (max-width: 640px) { .loop li:nth-child(even) .loop__plot::before { display: none; } }
+.flow__svg { display: block; width: 100%; height: auto; }
+.flow__t { font: 400 8.5px var(--mono); fill: var(--ink-3); }
+.flow__t--a { fill: var(--accent); }
+.flow__grid { stroke: var(--line); stroke-width: 1; }
+.flow__win { fill: var(--accent-soft); }
+.flow__sig { fill: none; stroke: var(--ink-3); stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; }
+.flow__sig--a { stroke: var(--accent); stroke-width: 1.5; }
+.flow__ax { fill: none; stroke: var(--ink-2); stroke-width: 1; stroke-linecap: round; }
+.flow__ref { fill: none; stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 3 3; }
+.flow__err { fill: var(--accent-soft); }
+.flow__limb { fill: none; stroke: var(--ink-2); stroke-width: 5; stroke-linecap: round; }
+.flow__ghost { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; opacity: 0.12; }
+.flow__link { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; }
+.flow__arc { fill: none; stroke: var(--accent); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+.flow__joint { fill: var(--surface); stroke: var(--ink); stroke-width: 1.4; }
+.loop__fb { margin-top: 12px !important; font: 400 0.78rem/1.6 var(--mono); color: var(--accent); }
+.loop__note { color: var(--ink-3); }
