@@ -150,7 +150,7 @@ h1 {
 .btn--lg { min-height: 52px; padding: 0 22px; font-size: 1rem; }
 
 .panel {
-  position: relative; aspect-ratio: 1; width: 100%; max-width: 340px; margin-inline: auto; overflow: hidden;
+  position: relative; aspect-ratio: 1; width: 100%; max-width: 400px; margin-inline: auto; overflow: hidden;
   border-radius: 50%; background: transparent;   /* no box: the portrait and signals sit directly on the page */
 }
 /* Hero layout: text | photo on medium screens (News below, full width);
@@ -163,8 +163,8 @@ h1 {
 @media (min-width: 1280px) {
   :root { --wrap: 1300px; }   /* wider page so the three hero columns breathe; every section shares it */
   .hero {
-    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.3fr) minmax(0, 0.88fr);
-    gap: 48px; align-items: stretch;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr) minmax(0, 0.82fr);
+    gap: 40px; align-items: stretch;
   }
   /* Photo and News share the row's height, so their tops and bottoms line up. */
   .hero__figure { align-self: center; }
@@ -415,4 +415,4 @@ a.pub__fig, .pub__fig a { cursor: zoom-in; }
 .nav .nav__cv { margin-left: 6px; padding: 6px 12px; border: 1px solid var(--line); color: var(--ink); font-weight: 500; }
 .nav .nav__cv:hover { border-color: var(--ink-3); }
 
-@media (max-width: 980px) { .panel { max-width: 260px; margin-inline: 0; } }
+@media (max-width: 980px) { .panel { max-width: 300px; margin-inline: auto; } }
