@@ -93,7 +93,7 @@ html:not(.js) .js-only { display: none; }
   gap: clamp(32px, 6vw, 80px); align-items: center;
   padding-block: clamp(36px, 7vh, 84px) clamp(48px, 8vh, 96px);
 }
-.eyebrow, .index, .pub__venue, .role__when, .rows__when, .card__kicker, .chip, .panel__caption, .loop__n, .rail-note, .footer {
+.eyebrow, .index, .pub__venue, .role__when, .rows__when, .card__kicker, .chip, .loop__n, .rail-note, .footer {
   font-family: var(--mono);
 }
 .eyebrow { font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
@@ -109,19 +109,27 @@ h1 {
 }
 .hero__lead em { font-style: italic; color: var(--accent); }
 .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+/* Facts: three numbers under the profile links */
+.facts { display: flex; gap: 0; margin: 30px 0 0; padding-top: 20px; border-top: 1px solid var(--line); max-width: 34rem; }
+.facts > div { flex: 1 1 0; padding-right: 16px; }
+.facts > div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+.facts dt { font: 500 2.1rem/1 var(--serif); letter-spacing: -0.02em; color: var(--ink); }
+.facts dd { margin-top: 6px; font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
+.facts a { color: inherit; }
+.facts a:hover { color: var(--accent); }
+
 /* News: a compact, scrollable feed in the hero */
-.news { margin-top: 28px; }
-.news__label { font: 500 0.75rem/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 10px; }
+.news { margin-top: 28px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); overflow: hidden; }
+.news__label { font: 500 0.75rem/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); padding: 14px 18px 12px; border-bottom: 1px solid var(--line); }
 .news__scroll {
   max-height: 228px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
-  border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
-  -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent);
-          mask-image: linear-gradient(to bottom, #000 82%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 86%, transparent);
+          mask-image: linear-gradient(to bottom, #000 86%, transparent);
 }
 .news__scroll ul { padding-bottom: 36px; }   /* lets the last item scroll clear of the fade */
 .news__scroll li + li { border-top: 1px solid var(--line); }
 .news__item {
-  display: block; padding: 12px 16px;
+  display: block; padding: 13px 18px;
   color: var(--ink); text-decoration: none; transition: background-color 0.15s ease;
 }
 .news__item:hover, .news__item:focus-visible { background: var(--accent-soft); }
@@ -164,13 +172,17 @@ h1 {
 @media (min-width: 1280px) {
   :root { --wrap: 1300px; }   /* wider page so the three hero columns breathe; every section shares it */
   .hero {
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.3fr) minmax(0, 0.85fr);
-    gap: 44px; align-items: stretch;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.3fr) minmax(0, 0.88fr);
+    gap: 48px; align-items: stretch;
   }
-  .hero__text, .hero__figure { align-self: center; }
-  .hero h1 { font-size: clamp(3.6rem, 5vw, 5rem); }
-  .hero .links { gap: 8px; }
-  .hero .btn { padding: 0 13px; font-size: 0.875rem; }
+  /* Photo and News share the row's height, so their tops and bottoms line up. */
+  .hero__figure { display: flex; }
+  .panel { flex: 1 1 auto; aspect-ratio: auto; min-height: 500px; }
+  .panel__portrait { width: 132%; max-width: none; left: -16%; }   /* fill the taller frame */
+  .hero__text { align-self: center; padding-block: 8px; }
+  .hero h1 { font-size: clamp(3.8rem, 5.2vw, 5.2rem); }
+  .hero .links { gap: 6px; }
+  .hero .btn { padding: 0 11px; font-size: 0.875rem; }
   .news { grid-column: auto; display: flex; flex-direction: column; }
   .news__scroll { flex: 1 1 auto; contain: size; min-height: 240px; max-height: none; }
 }
@@ -185,10 +197,10 @@ h1 {
 }
 html:not(.js) .chip { display: none; }
 .chip__label { text-transform: uppercase; opacity: 0.7; }
+.chip__hint { margin-top: 2px; font-size: 0.625rem; letter-spacing: 0; opacity: 0.6; white-space: nowrap; }
 .chip__value { font-size: 0.875rem; font-weight: 500; letter-spacing: 0.04em; }
 .chip__bar { height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.18); overflow: hidden; }
 .chip__bar span { display: block; height: 100%; width: 0; background: #7AA2FF; transition: width 0.25s; }
-.panel__caption { margin-top: 12px; font-size: 0.6875rem; line-height: 1.55; color: var(--ink-3); }
 
 /* ---------- 5. Section frame ---------- */
 .section {
@@ -349,6 +361,7 @@ a.pub__fig, .pub__fig a { cursor: zoom-in; }
   .hero__lead, .links { margin-top: 18px; }
   .news { margin-top: 24px; }
   .news__scroll { max-height: 300px; }
+  .facts dt { font-size: 1.8rem; }
   .links { gap: 8px; }
   .btn { padding: 0 13px; }
   .two-col { grid-template-columns: 1fr; gap: 0; }
@@ -372,7 +385,7 @@ a.pub__fig, .pub__fig a { cursor: zoom-in; }
 /* ---------- 12. Print ---------- */
 @media print {
   :root { --paper: #fff; --surface: #fff; --ink: #000; --ink-2: #111; --ink-3: #444; --line: #bbb; --accent: #000; --panel: #fff; }
-  .topbar, .filters, .theme-toggle, .panel__canvas, .chip, .panel__caption, video, .pub__video { display: none !important; }
+  .topbar, .filters, .theme-toggle, .panel__canvas, .chip, video, .pub__video { display: none !important; }
   .hero, .section { display: block; padding-block: 16px; }
   .hero__figure { max-width: 160px; margin-top: 12px; }
   .section__rail { position: static; }
