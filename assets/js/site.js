@@ -240,7 +240,7 @@
 
     if (window.matchMedia('(hover: none)').matches) {
       var word = document.querySelector('.hover-word');
-      if (word) word.textContent = 'Tap';
+      if (word) word.textContent = 'tap';
     }
 
     themeListeners.push(function () { readColors(); draw(); });
