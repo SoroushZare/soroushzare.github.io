@@ -150,15 +150,14 @@ h1 {
 .btn--lg { min-height: 52px; padding: 0 22px; font-size: 1rem; }
 
 .panel {
-  position: relative; aspect-ratio: 4 / 5; overflow: hidden;
-  border-radius: 22px; background: transparent;   /* no box: the portrait and signals sit directly on the page */
+  position: relative; aspect-ratio: 1; width: 100%; max-width: 340px; margin-inline: auto; overflow: hidden;
+  border-radius: 50%; background: transparent;   /* no box: the portrait and signals sit directly on the page */
 }
 /* Hero layout: text | photo on medium screens (News below, full width);
    text | photo | News on wide screens, with News as tall as the row. */
 @media (min-width: 981px) {
   .hero { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.25fr); }
   .hero__figure { order: -1; }   /* photo on the left, text beside it */
-  .panel { aspect-ratio: 10 / 11; }
   .news { grid-column: 1 / -1; margin-top: 0; }
 }
 @media (min-width: 1280px) {
@@ -168,8 +167,7 @@ h1 {
     gap: 48px; align-items: stretch;
   }
   /* Photo and News share the row's height, so their tops and bottoms line up. */
-  .hero__figure { display: flex; }
-  .panel { flex: 1 1 auto; aspect-ratio: auto; min-height: 500px; }
+  .hero__figure { align-self: center; }
   .hero__text { align-self: center; padding-block: 8px; }
   .hero h1 { font-size: clamp(3.8rem, 5.2vw, 5.2rem); }
   .hero .links { gap: 6px; }
@@ -178,7 +176,7 @@ h1 {
   .news__scroll { flex: 1 1 auto; contain: size; min-height: 240px; max-height: none; }
 }
 .panel__canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.55; }
-.panel__portrait { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
+.panel__portrait { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .chip {
   position: absolute; left: 14px; bottom: 14px; display: grid; gap: 5px; min-width: 150px;
   padding: 8px 11px; border-radius: 10px;
@@ -416,3 +414,5 @@ a.pub__fig, .pub__fig a { cursor: zoom-in; }
 
 .nav .nav__cv { margin-left: 6px; padding: 6px 12px; border: 1px solid var(--line); color: var(--ink); font-weight: 500; }
 .nav .nav__cv:hover { border-color: var(--ink-3); }
+
+@media (max-width: 980px) { .panel { max-width: 260px; margin-inline: 0; } }
