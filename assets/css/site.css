@@ -151,7 +151,7 @@ h1 {
 
 .panel {
   position: relative; aspect-ratio: 4 / 5; overflow: hidden;
-  border: 1px solid var(--line); border-radius: 22px; background: var(--panel);
+  border-radius: 22px; background: transparent;   /* no box: the portrait and signals sit directly on the page */
 }
 /* Hero layout: text | photo on medium screens (News below, full width);
    text | photo | News on wide screens, with News as tall as the row. */
@@ -178,7 +178,7 @@ h1 {
   .news { grid-column: auto; display: flex; flex-direction: column; }
   .news__scroll { flex: 1 1 auto; contain: size; min-height: 240px; max-height: none; }
 }
-.panel__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.panel__canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.55; }
 .panel__portrait { position: absolute; left: 0; bottom: 0; width: 100%; }
 .chip {
   position: absolute; left: 14px; bottom: 14px; display: grid; gap: 5px; min-width: 150px;
