@@ -110,7 +110,6 @@ h1 {
   color: var(--ink); text-wrap: balance;
 }
 .hero__sub { margin-top: 14px; max-width: 46ch; font-size: 1rem; line-height: 1.6; color: var(--ink-2); }
-.hero__lead em { font-style: italic; color: var(--accent); }
 .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
 /* News: a compact, scrollable feed in the hero */
 .news { margin-top: 28px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); overflow: hidden; }
@@ -429,5 +428,11 @@ a.pub__fig, .pub__fig a { cursor: zoom-in; }
 .flow__link { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; }
 .flow__arc { fill: none; stroke: var(--accent); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
 .flow__joint { fill: var(--surface); stroke: var(--ink); stroke-width: 1.4; }
-.loop__fb { margin-top: 12px !important; font: 400 0.78rem/1.6 var(--mono); color: var(--accent); }
-.loop__note { color: var(--ink-3); }
+
+/* Hero and Research text: plain, no emphasis */
+.hero .eyebrow { font: 400 0.8125rem/1.5 var(--sans); letter-spacing: 0; text-transform: none; color: var(--ink-3); }
+.hero h1 { font-size: clamp(2.75rem, 9vw, 4rem); font-weight: 500; }
+.hero__lead { max-width: none; font: 400 1.5625rem/1.4 var(--serif); color: var(--ink); text-wrap: pretty; }
+#research .lead { font: 400 1.25rem/1.6 var(--serif); }
+.research__p { margin-top: 20px; font: 400 1.0625rem/1.6 var(--sans); color: var(--ink-2); }
+@media (max-width: 640px) { .hero__lead { font-size: 1.3rem; } }
