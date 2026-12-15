@@ -435,3 +435,7 @@ a.pub__fig, .pub__fig a { cursor: zoom-in; }
 .hero__lead { max-width: none; font: 400 1.5625rem/1.4 var(--serif); color: var(--ink); text-wrap: pretty; }
 #research .lead { font: 400 1.25rem/1.6 var(--serif); }
 @media (max-width: 640px) { .hero__lead { font-size: 1.3rem; } }
+
+/* Publication figures: full width under the text, readable without zooming */
+.pub--fig { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.pub__fig { max-width: 780px; padding: 12px; }
