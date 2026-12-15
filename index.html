@@ -127,6 +127,7 @@
         <h2 class="news__label" id="news-h">News</h2>
         <div class="news__scroll" role="region" aria-labelledby="news-h" tabindex="0">
           <ul>
+          <li><a class="news__item" href="#p-cvep"><span class="news__date">Dec 2026</span><span class="news__body"><span class="news__tag news__tag--paper">Preprint</span><span class="news__title">How flash timing shapes decoder transfer across stimulus codes in c-VEP BCIs, on arXiv</span></span></a></li>
           <li><a class="news__item" href="https://www.linkedin.com/feed/update/urn:li:activity:7533645233960579072/" target="_blank" rel="noopener"><span class="news__date">Dec 2026</span><span class="news__body"><span class="news__tag news__tag--award">Award</span><span class="news__title">Link Lab Distinguished Research Award, with the award lecture &ldquo;EEG-Driven Control of Wearable Robotics&rdquo;</span></span></a></li>
           <li><a class="news__item" href="#teaching"><span class="news__date">Spring 2027</span><span class="news__body"><span class="news__tag news__tag--award">Fellowship</span><span class="news__title">Selected as a UVA Engineering Teaching Fellow and co-instructor for MAE 2320 Dynamics</span></span></a></li>
           <li><a class="news__item" href="#p1"><span class="news__date">2026</span><span class="news__body"><span class="news__tag news__tag--paper">Paper</span><span class="news__title">An sEMG index for robot-assisted rehabilitation at IEEE BSN 2026, with open-source code</span></span></a></li>
@@ -197,6 +198,16 @@
         <div class="year" data-year="2026">
           <h3 class="year__label">2026</h3>
           <ul class="pubs">
+            <li class="pub pub--fig" id="p-cvep" data-tags="bci">
+              <div class="pub__main">
+                <p class="pub__venue"><span class="tag">Preprint</span>arXiv:2612.12405, 2026</p>
+                <h4 class="pub__title"><a href="https://arxiv.org/abs/2612.12405" target="_blank" rel="noopener">Flash timing shapes decoder transfer across stimulus codes in c-VEP brain–computer interfaces</a></h4>
+                <p class="pub__authors"><strong>Soroush Zare</strong>, Ye Sun</p>
+                <p class="pub__sum">Which parts of a reconvolution decoder need calibration for each new user and stimulus code? Across three public datasets, decoders trained on other users reached 91.0% accuracy for new users and 92.4% for held-out codes. Flash timing in the training codes determined whether onset and offset responses could be learned separately, and so how well a decoder transferred to new code families.</p>
+                <p class="pub__links"><a href="https://arxiv.org/abs/2612.12405" target="_blank" rel="noopener">arXiv</a> <a href="https://arxiv.org/pdf/2612.12405" target="_blank" rel="noopener">PDF</a> <a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=63FzJooAAAAJ&amp;citation_for_view=63FzJooAAAAJ:ufrVoPGSRksC" target="_blank" rel="noopener">Scholar</a></p>
+              </div>
+              <a class="pub__fig zoom" href="images/publications/cvep-reconvolution-schematic.png"><img src="assets/img/cvep-reconvolution-schematic.webp" width="1100" height="394" loading="lazy" decoding="async" alt="Reconvolution model: luminance onsets, offsets and trial start of a stimulus code are convolved with 0.3 s responses to form a template; a spatial filter projects the EEG onto one component, and the trial is assigned to the best-correlating template. Schematic traces."></a>
+            </li>
             <li class="pub pub--fig" id="p1" data-tags="wearable">
               <div class="pub__main">
                 <p class="pub__venue"><span class="tag">Conference</span>IEEE-EMBS International Conference on Body Sensor Networks (BSN), 2026</p>
