@@ -439,3 +439,4 @@ a.pub__fig, .pub__fig a { cursor: zoom-in; }
 /* Publication figures: full width under the text, readable without zooming */
 .pub--fig { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .pub__fig { max-width: 780px; padding: 12px; }
+.pub__sum { max-width: 780px; }
