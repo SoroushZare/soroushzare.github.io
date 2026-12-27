@@ -460,3 +460,28 @@ a.pub__fig, .pub__fig a { cursor: zoom-in; }
 }
 
 .topbar__inner { min-height: 76px; }
+
+/* Research story (wide screens, motion allowed): the loop told while scrolling */
+.story { display: none; }
+.has-story .story { display: block; grid-column: 1 / -1; height: 340vh; margin-top: -8px; }
+.has-story #research .loop { display: none; }
+.story__sticky {
+  position: sticky; top: 76px; height: calc(100vh - 76px); min-height: 520px;
+  display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(240px, 1fr); gap: clamp(28px, 4vw, 56px); align-items: center;
+}
+.story__stage { border: 1px solid var(--line); border-radius: var(--radius); background: var(--plot); padding: 22px 18px 14px; }
+.story__canvas { width: min(100%, calc((100vh - 170px) * 1.625)); margin-inline: auto; }
+.story__canvas { display: block; width: 100%; height: auto; aspect-ratio: 520 / 320; }
+.story__side { position: relative; padding-left: 22px; }
+.story__rail { position: absolute; left: 0; top: 6px; bottom: 6px; width: 1px; background: var(--line); }
+.story__rail span { position: absolute; inset: 0; background: var(--accent); transform-origin: top; transform: scaleY(0); }
+.story__steps { list-style: none; display: grid; gap: 18px; }
+.story__steps li { opacity: 0.38; transition: opacity 0.35s ease, transform 0.35s ease; transform: translateX(0); }
+.story__steps li.is-past { opacity: 0.55; }
+.story__steps li.is-active { opacity: 1; transform: translateX(4px); }
+.story__steps .loop__n { font: 400 0.6875rem/1 var(--mono); color: var(--accent); letter-spacing: 0.08em; }
+.story__steps h4 { margin-top: 4px; font: 500 1.45rem/1.2 var(--serif); color: var(--ink); }
+.story__steps p { margin-top: 4px; font-size: 0.875rem; line-height: 1.5; }
+.story__steps li:not(.is-active) p:not(.loop__refs) { display: none; }
+.story__steps .loop__refs { display: flex; flex-wrap: wrap; gap: 4px 10px; font: 400 0.6875rem/1.5 var(--mono) !important; color: var(--ink-3); }
+@media print { .story { display: none !important; } #research .loop { display: grid !important; } }
