@@ -114,6 +114,7 @@
   }
 
   function progress() {
+    if (built.done) return 1;
     var r = built.story.getBoundingClientRect(), sh = built.story.firstChild.offsetHeight;
     return clamp(-r.top / Math.max(1, r.height - sh), 0, 1);
   }
@@ -256,20 +257,74 @@
   }
   function kick() { if (built && built.visible && !built.raf && !document.hidden) { built.last = 0; built.raf = requestAnimationFrame(loop); } }
 
+  // Centre the pinned figure in the viewport without leaving a band above or below it.
+  function centre() {
+    var stick = built.story.firstChild, kids = [].slice.call(stick.children);
+    var content = Math.max.apply(null, kids.map(function (k) { return k.offsetHeight; }));
+    var off = Math.max(0, (stick.clientHeight - content) / 2);
+    built.story.style.setProperty('--story-off', off + 'px');
+  }
+  // Played once, top to bottom. The first time the reader heads back up into it (or jumps
+  // past it), settle on the last stage and collapse to an ordinary still figure, keeping
+  // whatever is on screen exactly where it was.
+  function finish() {
+    if (built.done) return;
+    var stick = built.story.firstChild, r = built.story.getBoundingClientRect(), vh = window.innerHeight;
+    var sr = stick.getBoundingClientRect();
+    var anchor = null;
+    if (sr.bottom > 0 && sr.top < vh) anchor = stick;                       // figure on screen
+    else if (r.bottom <= 0) anchor = built.story.parentNode.nextElementSibling; // story above the screen
+    var y0 = anchor ? anchor.getBoundingClientRect().top : 0;
+    built.done = true;
+    built.story.classList.add('is-done');
+    var fix = function () {
+      if (!anchor) return;
+      var target = window.scrollY + anchor.getBoundingClientRect().top - y0;
+      if (Math.abs(window.scrollY - target) > 1) window.scrollTo({ top: target, behavior: 'instant' });
+      built.lastY = window.scrollY;
+    };
+    fix(); requestAnimationFrame(fix);
+    draw();
+  }
+  function onScroll() {
+    if (!built.on || built.done) return;
+    var y = window.scrollY, up = y < built.lastY - 2; built.lastY = y;
+    if (!up) return;
+    var r = built.story.getBoundingClientRect();
+    if (r.top < 92 && r.bottom > 0) finish();
+  }
+  // An in-page link: collapse first, so the browser scrolls to the right place.
+  function onClick(e) {
+    if (!built.on || built.done) return;
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a) return;
+    var id = a.getAttribute('href').slice(1), el = id && document.getElementById(id);
+    if (el && (built.story.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) && !built.story.contains(el)) finish();
+    else if (el && built.story.getBoundingClientRect().bottom <= 0) finish();
+  }
+
   function enable() {
     if (!built) {
       built = build();
       new IntersectionObserver(function (e) { built.visible = e[0].isIntersecting; kick(); }).observe(built.story);
-      window.addEventListener('resize', function () { if (built.on) { size(); draw(); } });
+      window.addEventListener('resize', function () { if (built.on) { size(); centre(); draw(); } });
+      built.lastY = window.scrollY;
+      window.addEventListener('scroll', onScroll, { passive: true });
+      document.addEventListener('click', onClick, true);
       built.cv.addEventListener('pointermove', function (e) { var r = built.cv.getBoundingClientRect(); built.hx = (e.clientX - r.left) / r.width * W; });
       built.cv.addEventListener('pointerleave', function () { built.hx = null; });
       document.addEventListener('visibilitychange', kick);
       new MutationObserver(function () { palette(); if (built.on) draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { palette(); if (built.on) draw(); });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { palette(); if (built.on) { centre(); draw(); } });
     }
     built.on = true;
     document.documentElement.classList.add('has-story');
-    palette(); size(); draw(); kick();
+    palette(); size(); centre(); draw(); kick();
+    // Arriving past it (a link to a later section, a reload further down): show it finished.
+    var h = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (h && !built.story.contains(h) && (built.story.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+      finish(); requestAnimationFrame(function () { h.scrollIntoView({ behavior: 'instant' }); });
+    } else if (built.story.getBoundingClientRect().bottom <= 0) finish();
   }
   function disable() {
     if (!built) return;
