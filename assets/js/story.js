@@ -62,7 +62,8 @@
   var EL = [258, 246];
   function seg(a, b) { var p = []; for (var i = 0; i < N; i++) { var u = i / (N - 1); p.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]); } return p; }
   function fore(deg) { var r = deg * Math.PI / 180; return seg(EL, [EL[0] + 210 * Math.cos(r), EL[1] - 210 * Math.sin(r)]); }
-  function assist() { return [fore(62), seg([168, 62], EL), fore(12), fore(25), fore(38), fore(50)]; }
+  function ang(t) { return 56 + 8 * Math.sin(t * 1.3); }
+  function assist(t) { var g = ang(t); return [fore(g), seg([168, 62], EL), fore(g * 0.2), fore(g * 0.4), fore(g * 0.6), fore(g * 0.8)]; }
 
   // Per scene, per line: width, alpha, colour key.
   var STY = [
@@ -84,6 +85,7 @@
             line: cs.getPropertyValue('--line').trim(), soft: cs.getPropertyValue('--accent-soft').trim(), surface: cs.getPropertyValue('--surface').trim(),
             mono: cs.getPropertyValue('--mono').trim() };
   }
+  function rgba(c, a) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
   function mix(a, b, u) { return 'rgb(' + a.map(function (v, j) { return Math.round(v + (b[j] - v) * u); }).join(',') + ')'; }
 
   function build() {
@@ -128,60 +130,119 @@
   }
 
   function draw() {
-    var ctx = built.ctx, p = progress(), f = p * 3, i = Math.min(2, Math.floor(f)), u = ease((f - i - 0.3) / 0.55);
+    var ctx = built.ctx, p = progress(), f = p * 3, i = Math.min(2, Math.floor(f)), u = ease((f - i - 0.18) / 0.5);
     if (p >= 1) { i = 2; u = 1; }
     var t = built.t, A = SCENES[i](t), B = SCENES[i + 1](t), sa = STY[i], sb = STY[i + 1];
     var near = function (k) { return clamp(1 - Math.abs(f - k) * 2.2, 0, 1); };
+    var n0 = near(0), n1 = near(1), n2 = near(2), n3 = near(3), sig3 = 1 - n3;
+    var P = [];
+    for (var k = 0; k < K; k++) {
+      var L = [];
+      for (var j = 0; j < N; j++) L.push([A[k][j][0] + (B[k][j][0] - A[k][j][0]) * u, A[k][j][1] + (B[k][j][1] - A[k][j][1]) * u]);
+      P.push(L);
+    }
+    var ac = mix(pal.a, pal.a, 0), mc = mix(pal.m, pal.m, 0), ic = mix(pal.i, pal.i, 0);
     ctx.setTransform(built.scale, 0, 0, built.scale, 0, 0);
     ctx.clearRect(0, 0, W, H);
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.font = '400 11px ' + (pal.mono || 'monospace');
+    function path(L, from, to) { ctx.beginPath(); for (var j = from; j <= to; j++) { if (j === from) ctx.moveTo(L[j][0], L[j][1]); else ctx.lineTo(L[j][0], L[j][1]); } }
 
-    // Scene furniture, faded in near its scene.
-    var n0 = near(0), n1 = near(1), n2 = near(2), n3 = near(3);
-    if (n0 > 0) { ctx.globalAlpha = n0; ctx.fillStyle = pal.soft; ctx.fillRect(300, 22, 110, 270); }
+    // Furniture.
+    if (n0 > 0) {
+      ctx.globalAlpha = n0; ctx.fillStyle = pal.soft; ctx.fillRect(292, 22, 126, 270);
+      var sx = X0 + ((t * 70) % (X1 - X0));                       // oscilloscope sweep
+      var g0 = ctx.createLinearGradient(sx - 60, 0, sx, 0); g0.addColorStop(0, rgba(pal.a, 0)); g0.addColorStop(1, rgba(pal.a, 0.10));
+      ctx.fillStyle = g0; ctx.fillRect(sx - 60, 22, 60, 270);
+      ctx.globalAlpha = n0 * 0.5; ctx.strokeStyle = ac; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(sx, 22); ctx.lineTo(sx, 292); ctx.stroke();
+    }
     var ax = Math.max(n1, n2);
     if (ax > 0) {
       ctx.globalAlpha = ax; ctx.strokeStyle = pal.line; ctx.lineWidth = 1;
       ctx.beginPath(); [48, 155, 262].forEach(function (y) { ctx.moveTo(X0, y); ctx.lineTo(X1, y); }); ctx.stroke();
-      ctx.strokeStyle = mix(pal.i, pal.i, 0); ctx.beginPath(); ctx.moveTo(X0, 36); ctx.lineTo(X0, 262); ctx.lineTo(X1, 262); ctx.stroke();
+      ctx.strokeStyle = ic; ctx.beginPath(); ctx.moveTo(X0, 36); ctx.lineTo(X0, 262); ctx.lineTo(X1, 262); ctx.stroke();
     }
+    if (n1 > 0) {                                                   // confidence area under the winning class
+      var g1 = ctx.createLinearGradient(0, 60, 0, 262); g1.addColorStop(0, rgba(pal.a, 0.22)); g1.addColorStop(1, rgba(pal.a, 0));
+      ctx.globalAlpha = n1; ctx.fillStyle = g1; path(P[0], 0, N - 1); ctx.lineTo(P[0][N - 1][0], 262); ctx.lineTo(P[0][0][0], 262); ctx.closePath(); ctx.fill();
+    }
+    if (n2 > 0) {                                                   // tracking error
+      ctx.globalAlpha = n2 * 0.9; ctx.fillStyle = pal.soft; path(P[0], 0, N - 1);
+      for (var j2 = N - 1; j2 >= 0; j2--) ctx.lineTo(P[1][j2][0], P[1][j2][1]); ctx.closePath(); ctx.fill();
+    }
+    var th = ang(t);
     if (n3 > 0) {
-      ctx.globalAlpha = n3; ctx.strokeStyle = mix(pal.m, pal.m, 0); ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+      ctx.globalAlpha = n3; ctx.strokeStyle = mc; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
       ctx.beginPath(); ctx.moveTo(EL[0], EL[1]); ctx.lineTo(486, EL[1]); ctx.stroke(); ctx.setLineDash([]);
-      ctx.strokeStyle = mix(pal.a, pal.a, 0); ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(EL[0], EL[1], 92, 0, -62 * Math.PI / 180, true); ctx.stroke();
+      ctx.fillStyle = rgba(pal.a, 0.10); ctx.beginPath(); ctx.moveTo(EL[0], EL[1]); ctx.arc(EL[0], EL[1], 92, 0, -th * Math.PI / 180, true); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = ac; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(EL[0], EL[1], 92, 0, -th * Math.PI / 180, true); ctx.stroke();
     }
 
     // The carried lines.
-    for (var k = 0; k < K; k++) {
-      var w = sa[k][0] + (sb[k][0] - sa[k][0]) * u, al = sa[k][1] + (sb[k][1] - sa[k][1]) * u;
-      ctx.globalAlpha = al; ctx.lineWidth = w; ctx.strokeStyle = mix(pal[sa[k][2]], pal[sb[k][2]], u);
-      if (i === 0 && k === 3 && u > 0.6 || i === 1 && k === 3 && u < 0.4) ctx.setLineDash([4, 4]); else ctx.setLineDash([]);
-      ctx.beginPath();
-      for (var j = 0; j < N; j++) {
-        var x = A[k][j][0] + (B[k][j][0] - A[k][j][0]) * u, y = A[k][j][1] + (B[k][j][1] - A[k][j][1]) * u;
-        if (j) ctx.lineTo(x, y); else ctx.moveTo(x, y);
-      }
-      ctx.stroke();
+    for (var k2 = 0; k2 < K; k2++) {
+      var w = sa[k2][0] + (sb[k2][0] - sa[k2][0]) * u, al = sa[k2][1] + (sb[k2][1] - sa[k2][1]) * u;
+      var col = mix(pal[sa[k2][2]], pal[sb[k2][2]], u);
+      ctx.globalAlpha = al; ctx.lineWidth = w;
+      var isA = sa[k2][2] === 'a' && sb[k2][2] === 'a' && al > 0.5 && sig3 > 0.5;
+      if (isA) { var gl = ctx.createLinearGradient(X0, 0, X1, 0); gl.addColorStop(0, rgba(pal.a, 0.35)); gl.addColorStop(0.55, col); gl.addColorStop(1, col); ctx.strokeStyle = gl; }
+      else ctx.strokeStyle = col;
+      if (i === 0 && k2 === 3 && u > 0.6 || i === 1 && k2 === 3 && u < 0.4) ctx.setLineDash([4, 4]); else ctx.setLineDash([]);
+      path(P[k2], 0, N - 1); ctx.stroke();
     }
     ctx.setLineDash([]);
-    if (n3 > 0) { // joints
-      ctx.globalAlpha = n3; ctx.fillStyle = pal.surface; ctx.strokeStyle = mix(pal.i, pal.i, 0); ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.arc(EL[0], EL[1], 9, 0, 7); ctx.fill(); ctx.stroke();
+
+    // A pulse travelling along each accent signal.
+    var heads = n0 > 0.3 ? [0, 1, 2] : [0];
+    if (sig3 > 0.05) heads.forEach(function (k3) {
+      var ph = (t * 0.32 + k3 * 0.21) % 1, jh = Math.floor(ph * (N - 1)), j0 = Math.max(0, jh - 22);
+      var pt = P[k3][jh], fade = sig3 * clamp(Math.min(ph, 1 - ph) * 12, 0, 1);
+      ctx.globalAlpha = 0.55 * fade; ctx.strokeStyle = ac; ctx.lineWidth = 3.2; path(P[k3], j0, jh); ctx.stroke();
+      ctx.globalAlpha = 0.18 * fade; ctx.fillStyle = ac; ctx.beginPath(); ctx.arc(pt[0], pt[1], 9, 0, 7); ctx.fill();
+      ctx.globalAlpha = fade; ctx.beginPath(); ctx.arc(pt[0], pt[1], 3.2, 0, 7); ctx.fill();
+    });
+    if (n3 > 0) {                                                   // joint and hand
+      var hand = P[0][N - 1];
+      ctx.globalAlpha = n3 * 0.2; ctx.fillStyle = ac; ctx.beginPath(); ctx.arc(hand[0], hand[1], 14 + 2 * Math.sin(t * 3), 0, 7); ctx.fill();
+      ctx.globalAlpha = n3; ctx.fillStyle = pal.surface; ctx.strokeStyle = ac; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(hand[0], hand[1], 6, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = ic; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(EL[0], EL[1], 9, 0, 7); ctx.fill(); ctx.stroke();
+      var sh = P[1][0]; ctx.beginPath(); ctx.arc(sh[0], sh[1], 6, 0, 7); ctx.fill(); ctx.stroke();
     }
 
     // Labels.
-    var mc = mix(pal.m, pal.m, 0), ac = mix(pal.a, pal.a, 0);
-    ['FC3', 'C3', 'CP3', 'FC4', 'C4', 'CP4'].forEach(function (s, k) { text(ctx, s, X0 - 12, 50 + k * 44, n0, k < 3 ? ac : mc, 'right'); });
+    ['FC3', 'C3', 'CP3', 'FC4', 'C4', 'CP4'].forEach(function (s, k4) { text(ctx, s, X0 - 12, 50 + k4 * 44, n0, k4 < 3 ? ac : mc, 'right'); });
     text(ctx, 'imagery', 355, 308, n0, ac, 'center');
     text(ctx, 'right', 448, py(0.88) + 4, n1, ac); text(ctx, 'rest', 448, py(0.16) + 4, n1, mc); text(ctx, 'left', 448, py(0.08) + 6, n1, mc);
     text(ctx, 'threshold', X0 + 6, py(0.7) - 7, n1, mc); text(ctx, 'class probability', X0, 282, n1, mc); text(ctx, 'time', X1, 282, Math.max(n1, n2), mc, 'right');
     text(ctx, 'target', X1, 100, n2, mc, 'right'); text(ctx, 'response', X1, 132, n2, ac, 'right'); text(ctx, 'joint command', X0, 282, n2, mc);
-    text(ctx, 'elbow', EL[0] - 22, EL[1] + 30, n3, mc, 'right'); text(ctx, 'rest', 486, EL[1] + 22, n3, mc, 'right'); text(ctx, '\u03b8 assisted', EL[0] + 104, EL[1] - 46, n3, ac);
+    text(ctx, 'elbow', EL[0] - 22, EL[1] + 30, n3, mc, 'right'); text(ctx, 'rest', 486, EL[1] + 22, n3, mc, 'right');
+    var lr = (th / 2) * Math.PI / 180; text(ctx, '\u03b8 ' + Math.round(th) + '\u00b0', EL[0] + 108 * Math.cos(lr) + 6, EL[1] - 108 * Math.sin(lr) + 4, n3, ac);
+
+    // Hover readout.
+    var hx = built.hx, stage = Math.round(f);
+    if (hx != null) {
+      var rd = null, dot = null;
+      if (stage < 3) {
+        var jx = 0, best = 1e9; for (var j3 = 0; j3 < N; j3++) { var dd = Math.abs(P[0][j3][0] - hx); if (dd < best) { best = dd; jx = j3; } }
+        dot = P[0][jx];
+        if (best < 12) {
+          ctx.globalAlpha = 0.6; ctx.strokeStyle = mc; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.moveTo(dot[0], 24); ctx.lineTo(dot[0], 290); ctx.stroke(); ctx.setLineDash([]);
+          rd = stage === 0 ? 'FC3  ' + ((46 - dot[1]) / 13 * 20).toFixed(1) + ' \u00b5V'
+             : stage === 1 ? 'p(right) ' + clamp((262 - dot[1]) / 214, 0, 1).toFixed(2)
+             : 'y ' + ((250 - dot[1]) / 140).toFixed(2) + ' \u00d7 target';
+        } else dot = null;
+      } else { dot = P[0][N - 1]; rd = '\u03b8 ' + th.toFixed(1) + '\u00b0'; }
+      if (dot && rd) {
+        ctx.globalAlpha = 1; ctx.fillStyle = ac; ctx.beginPath(); ctx.arc(dot[0], dot[1], 4, 0, 7); ctx.fill();
+        var tw = ctx.measureText(rd).width + 16, bx = clamp(dot[0] + 10, 6, W - tw - 6), by = clamp(dot[1] - 30, 6, H - 26);
+        ctx.fillStyle = pal.surface; ctx.strokeStyle = pal.line; ctx.lineWidth = 1;
+        ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(bx, by, tw, 22, 6); else ctx.rect(bx, by, tw, 22); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = ic; ctx.textAlign = 'left'; ctx.fillText(rd, bx + 8, by + 15);
+      }
+    }
     ctx.globalAlpha = 1;
 
-    var active = Math.round(f);
-    built.steps.forEach(function (s, k) { s.classList.toggle('is-active', k === active); s.classList.toggle('is-past', k < active); });
+    built.steps.forEach(function (s, k5) { s.classList.toggle('is-active', k5 === stage); s.classList.toggle('is-past', k5 < stage); });
     built.bar.style.transform = 'scaleY(' + p + ')';
   }
 
@@ -200,6 +261,8 @@
       built = build();
       new IntersectionObserver(function (e) { built.visible = e[0].isIntersecting; kick(); }).observe(built.story);
       window.addEventListener('resize', function () { if (built.on) { size(); draw(); } });
+      built.cv.addEventListener('pointermove', function (e) { var r = built.cv.getBoundingClientRect(); built.hx = (e.clientX - r.left) / r.width * W; });
+      built.cv.addEventListener('pointerleave', function () { built.hx = null; });
       document.addEventListener('visibilitychange', kick);
       new MutationObserver(function () { palette(); if (built.on) draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { palette(); if (built.on) draw(); });

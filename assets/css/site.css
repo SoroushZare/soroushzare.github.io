@@ -463,14 +463,15 @@ a.pub__fig, .pub__fig a { cursor: zoom-in; }
 
 /* Research story (wide screens, motion allowed): the loop told while scrolling */
 .story { display: none; }
-.has-story .story { display: block; grid-column: 1 / -1; height: 340vh; margin-top: -8px; }
+.has-story .story { display: block; grid-column: 1 / -1; height: 300vh; margin-top: calc(-1 * clamp(24px, 4vw, 56px) + 14px); }
+.has-story #research .section__body { padding-bottom: 0; }
 .has-story #research .loop { display: none; }
 .story__sticky {
-  position: sticky; top: 76px; height: calc(100vh - 76px); min-height: 520px;
+  position: sticky; top: 92px;
   display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(240px, 1fr); gap: clamp(28px, 4vw, 56px); align-items: center;
 }
 .story__stage { border: 1px solid var(--line); border-radius: var(--radius); background: var(--plot); padding: 22px 18px 14px; }
-.story__canvas { width: min(100%, calc((100vh - 170px) * 1.625)); margin-inline: auto; }
+.story__canvas { width: min(100%, calc((100vh - 150px) * 1.625)); margin-inline: auto; cursor: crosshair; }
 .story__canvas { display: block; width: 100%; height: auto; aspect-ratio: 520 / 320; }
 .story__side { position: relative; padding-left: 22px; }
 .story__rail { position: absolute; left: 0; top: 6px; bottom: 6px; width: 1px; background: var(--line); }
